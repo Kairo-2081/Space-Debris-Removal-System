@@ -1,11 +1,8 @@
+![CASCADE: a fleet that sorts, captures and recycles orbital debris. MechaThon 2026 grand finalist, top 8 of 25.](figures/cover.jpg)
+
 <div align="center">
 
-# CASCADE
-
-**A fleet that sorts, captures and recycles orbital debris.**
-Grand finalist (top 8 of 25) at BUET ME MechaThon 2026, written up as one runnable notebook.
-
-[Open the notebook](cascade.ipynb) · [Read the illustrated blog series](https://kairo-2081.github.io/portfolio/blog/)
+**[Open the notebook](cascade.ipynb)**, or read the [illustrated blog series](https://kairo-2081.github.io/portfolio/blog/)
 
 </div>
 
@@ -55,7 +52,8 @@ The saved notebook already contains every output, so it also reads fine on GitHu
 ```text
 .
 ├── cascade.ipynb     the whole project: write-up, calculations and charts
-├── figures/          diagrams drawn for the blog, shown inside the notebook
+├── cascade_style.py  the chart style shared by every plot
+├── figures/          diagrams drawn for the blog (the notebook loads them from GitHub)
 ├── fonts/            Bodoni Moda and Manrope, used by the charts (SIL OFL)
 ├── requirements.txt
 └── LICENSE           MIT for the code and text; fonts under their own licence
