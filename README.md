@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Open the notebook](cascade.ipynb)**, or read the [illustrated blog series](https://kairo-2081.github.io/portfolio/blog/)
+**[Open the notebook](cascade.ipynb)** · [read it in your browser with light and dark modes](https://kairo-2081.github.io/portfolio/notebook/) · [illustrated blog series](https://kairo-2081.github.io/portfolio/blog/)
 
 </div>
 
@@ -52,7 +52,7 @@ The saved notebook already contains every output, so it also reads fine on GitHu
 ```text
 .
 ├── cascade.ipynb     the whole project: write-up, calculations and charts
-├── cascade_style.py  the chart style shared by every plot
+├── cascade_style.py  the chart style shared by every plot (CASCADE_THEME=dark for dark charts)
 ├── figures/          diagrams drawn for the blog (the notebook loads them from GitHub)
 ├── fonts/            Manrope, used by the charts (SIL OFL)
 ├── requirements.txt
