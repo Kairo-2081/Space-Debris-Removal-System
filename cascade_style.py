@@ -1,8 +1,9 @@
 """Plotting style for the CASCADE notebook.
 
-Every chart is drawn as a "technical plate" in the same midnight-and-brass style as
-the blog version of this write-up: a rounded dark card, a Bodoni title, brass corner
-marks and brass-gradient bars. Import everything with `from cascade_style import *`.
+Charts are drawn to sit on the notebook page itself: white ground, no frame, one sans
+family (Manrope) for titles and labels, and brass-gradient bars that match the diagrams.
+Width is set to a notebook column (about 860 px). Import everything with
+`from cascade_style import *`.
 """
 import math
 from pathlib import Path
@@ -11,8 +12,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import colors as mcolors
 from matplotlib import font_manager as fm
-from matplotlib.lines import Line2D
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.patches import Rectangle
 from matplotlib.ticker import FuncFormatter, NullLocator
 
 __all__ = [
@@ -23,21 +23,21 @@ __all__ = [
 ]
 
 FONTS = Path(__file__).resolve().parent / "fonts"
-DISPLAY = fm.FontProperties(fname=FONTS / "BodoniModa-Medium.ttf")
+DISPLAY = fm.FontProperties(fname=FONTS / "Manrope-SemiBold.ttf")
 BODY = fm.FontProperties(fname=FONTS / "Manrope-Regular.ttf")
 BOLD = fm.FontProperties(fname=FONTS / "Manrope-SemiBold.ttf")
 
-# The portfolio's design tokens
-BG, INK, SOFT, MUTED, LINE = "#14110f", "#ece5d8", "#cbc2b2", "#9d9383", "#2e2923"
-BRASS, QUIET = "#cba86b", "#4a443b"
+# Light tokens, shared with the diagrams in figures/
+BG, INK, SOFT, MUTED, LINE = "#ffffff", "#1f2328", "#3d444d", "#59636e", "#d1d9e0"
+BRASS, QUIET = "#8a6424", "#9aa3ad"
 
-_BRASS_RAMP = mcolors.LinearSegmentedColormap.from_list("brass", ["#8f7040", "#cba86b", "#ead3a0"])
-_QUIET_RAMP = mcolors.LinearSegmentedColormap.from_list("quiet", ["#36312b", "#4a443b", "#5e574d"])
+_BRASS_RAMP = mcolors.LinearSegmentedColormap.from_list("brass", ["#c9ab78", "#a47c3c", "#8a6424"])
+_QUIET_RAMP = mcolors.LinearSegmentedColormap.from_list("quiet", ["#e3e7eb", "#c3c9d0", "#9aa3ad"])
 
 plt.rcParams.update({
-    "figure.facecolor": "none", "axes.facecolor": "none", "savefig.facecolor": "none",
+    "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
     "text.color": SOFT, "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED,
-    "axes.edgecolor": LINE, "figure.dpi": 110,
+    "axes.edgecolor": LINE, "figure.dpi": 94,  # 9.2 in wide = one notebook column
 })
 
 try:  # sharp output in Jupyter and on GitHub, without cropping the card
@@ -51,17 +51,11 @@ except Exception:
 
 
 def plate(title, subtitle=None, size=(9.2, 4.6)):
-    """Start a chart framed like the blog's plates: dark rounded card, Bodoni title, brass corners."""
+    """Start a chart: a Manrope title and an optional muted subtitle, set flush left on white."""
     fig, ax = plt.subplots(figsize=size)
-    card = FancyBboxPatch((0.004, 0.006), 0.992, 0.988, boxstyle="round,pad=0,rounding_size=0.022",
-                          transform=fig.transFigure, facecolor=BG, edgecolor=LINE, linewidth=0.8, zorder=-10)
-    fig.patches.append(card)
-    fig.text(0.045, 0.93, title, fontproperties=DISPLAY, fontsize=18, color=INK, va="top")
+    fig.text(0.03, 0.95, title, fontproperties=DISPLAY, fontsize=15, color=INK, va="top")
     if subtitle:
-        fig.text(0.045, 0.835, subtitle, fontproperties=BODY, fontsize=9.2, color=MUTED, va="top")
-    for x0, y0, dx, dy in ((0.02, 0.965, 0.026, -0.055), (0.98, 0.035, -0.026, 0.055)):
-        fig.add_artist(Line2D([x0, x0 + dx], [y0, y0], color=BRASS, linewidth=1, alpha=0.75))
-        fig.add_artist(Line2D([x0, x0], [y0, y0 + dy], color=BRASS, linewidth=1, alpha=0.75))
+        fig.text(0.03, 0.865, subtitle, fontproperties=BODY, fontsize=10, color=MUTED, va="top")
     for spine in ax.spines.values():
         spine.set_visible(False)
     ax.tick_params(length=0, pad=7)
@@ -70,16 +64,16 @@ def plate(title, subtitle=None, size=(9.2, 4.6)):
 
 def value(ax, x, y, text):
     """A number set beside a bar."""
-    ax.text(x, y, text, fontproperties=BOLD, fontsize=11.5, color=INK, va="center")
+    ax.text(x, y, text, fontproperties=BOLD, fontsize=12, color=INK, va="center")
 
 
 def note(ax, x, y, text):
-    """A brass annotation."""
-    ax.text(x, y, text, fontproperties=BOLD, fontsize=9, color=BRASS)
+    """An annotation in the accent colour."""
+    ax.text(x, y, text, fontproperties=BOLD, fontsize=10, color=BRASS)
 
 
 def legend(ax):
-    leg = ax.legend(frameon=False, prop=BODY, fontsize=9, labelcolor=SOFT, loc="best")
+    leg = ax.legend(frameon=False, prop=BODY, fontsize=10, labelcolor=SOFT, loc="best")
     for text in leg.get_texts():
         text.set_fontproperties(BODY)
 
@@ -125,10 +119,10 @@ def finish(fig, ax, grid="x"):
     ax.grid(axis=grid, color=LINE, linestyle=(0, (1, 3)), linewidth=1)
     ax.set_axisbelow(True)
     for label in ax.get_xticklabels() + ax.get_yticklabels():
-        label.set_fontproperties(BODY); label.set_fontsize(9.5)
+        label.set_fontproperties(BODY); label.set_fontsize(10.5)
     for label in ax.get_yticklabels():
         label.set_color(SOFT)
     for axis_label in (ax.xaxis.label, ax.yaxis.label):
-        axis_label.set_fontproperties(BODY); axis_label.set_fontsize(9.5); axis_label.set_color(MUTED)
+        axis_label.set_fontproperties(BODY); axis_label.set_fontsize(10.5); axis_label.set_color(MUTED)
     fig.subplots_adjust(top=0.74, bottom=0.15, left=0.27 if grid == "x" else 0.1, right=0.94)
     plt.show()
