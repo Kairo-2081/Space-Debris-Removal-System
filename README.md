@@ -6,7 +6,7 @@
 
 </div>
 
-![CASCADE architecture: three motherships support drones that sort, capture and recycle debris](figures/cascade-architecture.jpg)
+![CASCADE architecture: three motherships support drones that sort, capture and recycle debris](figures/cascade-architecture.png)
 
 ## The problem
 
@@ -54,7 +54,7 @@ The saved notebook already contains every output, so it also reads fine on GitHu
 ├── cascade.ipynb     the whole project: write-up, calculations and charts
 ├── cascade_style.py  the chart style shared by every plot
 ├── figures/          diagrams drawn for the blog (the notebook loads them from GitHub)
-├── fonts/            Bodoni Moda and Manrope, used by the charts (SIL OFL)
+├── fonts/            Manrope, used by the charts (SIL OFL)
 ├── requirements.txt
 └── LICENSE           MIT for the code and text; fonts under their own licence
 ```
