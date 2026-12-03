@@ -2,43 +2,99 @@
 
 <div align="center">
 
-**[Run it in your browser](https://kairo-2081.github.io/portfolio/notebook/)**, no install · [source: cascade.py](cascade.py) · [illustrated blog series](https://kairo-2081.github.io/portfolio/blog/)
+**A fleet of motherships and drones that clears low Earth orbit and turns what it catches into its own fuel.**
+
+[![Run in your browser](https://img.shields.io/badge/Run_in_your_browser-no_install-8a6424?style=for-the-badge)](https://kairo-2081.github.io/portfolio/notebook/)
+[![Read the blog series](https://img.shields.io/badge/Read_the_blog_series-5_parts-1f2328?style=for-the-badge)](https://kairo-2081.github.io/portfolio/blog/)
+
+[![marimo](https://img.shields.io/badge/marimo-reactive_notebook-1f2328)](https://marimo.io)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://www.python.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-59636e)](LICENSE)
+[![বাংলায় পড়ুন](https://img.shields.io/badge/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%AF%E0%A6%BC_%E0%A6%AA%E0%A6%A1%E0%A6%BC%E0%A7%81%E0%A6%A8-Bangla_edition-8a6424)](https://kairo-2081.github.io/portfolio/blog/bn/)
 
 </div>
 
-![CASCADE architecture: three motherships support drones that sort, capture and recycle debris](figures/cascade-architecture.png)
+| At a glance | |
+|:--|:--|
+| **Competition** | BUET ME MechaThon 2026 |
+| **Result** | Grand finalists, top 8 of 25 teams |
+| **Team** | Team Expectro Petroleum, BUET |
+| **What's here** | The full design as a reactive Python notebook: write-up, calculations, 12 charts, 28 diagrams and live controls |
 
 ## The problem
 
-The competition brief asked for one thing: **break the one-to-one ratio in active debris removal.** Every cleanup spacecraft flown so far has spent nearly all its propellant catching one or two targets. Low Earth orbit now holds about 47,000 tracked objects, an estimated 1.5 million pieces between 1 and 10 cm, and more than 17,600 tonnes of hardware in total (ESA, November 2026). NASA modelling shows that removing about five large objects a year keeps the population roughly stable, but only if one system can keep doing it without going back to Earth.
+The brief asked for one thing: **break the one-to-one ratio in active debris removal.** Every cleanup spacecraft flown so far has spent nearly all its propellant catching one or two targets.
+
+| Number | What it counts |
+|--:|:--|
+| **47,450** | objects tracked and catalogued |
+| **~1.5 million** | pieces between 1 and 10 cm, too small to track, big enough to break a satellite |
+| **17,600+ t** | of hardware in Earth orbit |
+| **~5 a year** | large objects to remove to keep the population roughly stable (NASA modelling) |
+
+Counts from ESA's Space Debris Office, November 2026. The catch in the last line: five a year, every year, from a system that never goes home to refuel.
 
 ## Our answer
 
-CASCADE (Constellated, Autonomous, Self-sustaining Chain for Active Debris Elimination) is a fleet, not a single spacecraft:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/dark/cascade-architecture.png">
+  <img alt="CASCADE architecture: three motherships support drones that detect, triage, capture and recycle debris" src="figures/cascade-architecture.png">
+</picture>
 
-- **Three kinds of mothership** stay in orbit: Power and Supply (reactor plus solar, refuels everything), Drone Carrier (launches, docks and repairs drones), and Recycling (turns captured aluminium into fuel rods, parts and shielding).
-- **Triage before action.** Radar and scanner drones feed one catalogue, and a person approves every capture or destroy call. Only valuable objects cost a chaser any propellant.
-- **Soft capture.** A grapple band wraps the target. Its coils slow the spin with eddy currents, and the wrap plus an electroadhesive layer hold it. A weighted tether slows what's left of the spin.
-- **Power and propellant from the target.** An electrodynamic tether generates electricity while dragging the debris down, and a metal plasma thruster burns aluminium cut from the debris.
-- **Lasers for what can't be grabbed.** Ablation lowers small fragments and de-tumbles fast or non-metallic targets before a chaser moves in.
+CASCADE (Constellated, Autonomous, Self-sustaining Chain for Active Debris Elimination) is a fleet, not a hero spacecraft.
 
-## What's in the notebook
+- **Three motherships stay in orbit.** Power and Supply refuels everything. Drone Carrier launches, docks and repairs drones. Recycling turns captured aluminium into fuel rods, parts and shielding.
+- **Triage comes before propellant.** Radar and scanner drones feed one catalogue, and a person approves every capture. Only objects worth it cost a chaser any fuel.
+- **Capture is soft.** A grapple band wraps the target. Its coils slow the spin with eddy currents, the wrap and an electroadhesive layer hold it, and a weighted tether takes off what's left of the spin.
+- **The target pays for the trip.** An electrodynamic tether generates power while dragging the debris down, and a metal plasma thruster burns aluminium cut from earlier targets.
+- **Lasers handle what can't be grabbed.** Ablation lowers small fragments and slows fast or non-metallic tumblers before a chaser moves in.
 
-The project is a [marimo](https://marimo.io) notebook: plain Python, but reactive. Move a slider and every chart and number that depends on it updates. The web version runs the same Python in your browser, so there's nothing to install.
+### One capture, start to finish
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/dark/capture-flow.png">
+  <img alt="Capture flow: measure spin; if rotating, match spin, wrap the grapple band and unspool a weighted tether; if stable, fire a tethered pad and reel in; then the tether generates power while dragging the stack down, the drone strips useful material, and the debris goes to recycling or reentry" src="figures/capture-flow.png">
+</picture>
+
+### Each target pays toward the next
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/dark/fuel-loop.png">
+  <img alt="Debris to fuel loop: the chaser shears aluminium from captured debris; the Recycling mothership melts and casts it into rods; rods are loaded into Neumann Drives; drones fly to the next target" src="figures/fuel-loop.png">
+</picture>
+
+## Play with it
+
+The notebook is written in [marimo](https://marimo.io): plain Python, but reactive. Move a control and every number and chart that depends on it updates. The [browser version](https://kairo-2081.github.io/portfolio/notebook/) runs the same Python inside your browser, so there is nothing to install.
 
 | Part | Topic | What you can change |
-|---|---|---|
-| 1 | The problem and the architecture | Altitude and plane change for the Δv chart; altitude for time in Earth's shadow |
+|:--|:--|:--|
+| 1 | The problem and the architecture | Altitude and plane change for the speed-change chart; altitude for time in Earth's shadow |
 | 2 | Capturing a tumbling object | Starting spin, end-weight and tether length for yo-yo despin |
 | 3 | Power and propulsion from debris | Tether length and stack mass; drone mass and speed change for the rocket equation |
 | 4 | Laser ablation and de-tumbling | The ablation model behind despin time and power; size, spin and material for the triage router |
 | 5 | What we got wrong, and recycling | Furnace temperature against the melting points |
 
-The notebook is written up after the competition. Every claim was checked against a primary source, and Part 5 lists what we got wrong in the original entry and how it was corrected. Our own calculations are labelled as such; results from other people's work, such as the laser simulation in Part 4, are credited where they appear.
+## What we got wrong
 
-## Run it
+After the competition we checked every claim in our report, slides and speech against a primary source. The design held up; several of our claims didn't. Part 5 covers each one; the main corrections:
 
-The quickest way is the [browser version](https://kairo-2081.github.io/portfolio/notebook/). To run it on your own machine (Python 3.11 or newer), in PowerShell:
+| We said | What's true |
+|:--|:--|
+| 130 million untracked fragments, "millimetre to metre class" | An ESA model estimate for 1 mm to 1 cm only; now about 230 million |
+| The grapple band grips aluminium by "magnetic friction" | Eddy currents slow a spin; the grip comes from the wrap and electroadhesion |
+| A long tether "eliminates" spin | It slows spin; momentum only leaves if the weight is released |
+| Tether power is free | It comes out of the orbit: the stack pays in altitude |
+| "Infinite fuel" from debris | A share of the propellant, limited by alloys, cutting and power |
+| Lasers push debris with photon momentum | Ablation recoil does it, thousands of times more strongly |
+| A 700 °C solar furnace melts aluminium and titanium | Aluminium melts at 660 °C, titanium at about 1,668 °C |
+| Debris is worth $570 billion to $1.2 trillion | No source we could find; dropped |
+
+Our own calculations are labelled as such in the notebook; results from other people's work, such as the laser simulation in Part 4, are credited where they appear.
+
+## Run it on your machine
+
+You need Python 3.11 or newer. In PowerShell:
 
 ```powershell
 git clone https://github.com/Kairo-2081/Space-Debris-Removal-System
@@ -47,7 +103,7 @@ python -m pip install -r requirements.txt
 python -m marimo run cascade.py
 ```
 
-`marimo run` opens it as an app with the controls. Use `python -m marimo edit cascade.py` instead to change the code.
+`marimo run` opens the notebook as an app with its controls. Use `python -m marimo edit cascade.py` to change the code.
 
 ## Repository layout
 
@@ -64,10 +120,12 @@ python -m marimo run cascade.py
 
 **Team Expectro Petroleum**, BUET
 
-- Md. Ruhul Amin (lead)
-- Abrar Sarowar Alve
-- Dipro Sarker Arnob
-- Raian Rashid Mayel: mothership architecture, in-orbit recycling, laser ablation and de-tumbling
+| Member | Role |
+|:--|:--|
+| Md. Ruhul Amin | Team lead |
+| Abrar Sarowar Alve | Team member |
+| Dipro Sarker Arnob | Team member |
+| Raian Rashid Mayel | Mothership architecture, in-orbit recycling, laser ablation and de-tumbling |
 
 ## Sources
 
