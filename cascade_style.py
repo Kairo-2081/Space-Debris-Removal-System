@@ -6,6 +6,7 @@ Width is set to a notebook column (about 860 px). Import everything with
 `from cascade_style import *`.
 """
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -27,15 +28,24 @@ DISPLAY = fm.FontProperties(fname=FONTS / "Manrope-SemiBold.ttf")
 BODY = fm.FontProperties(fname=FONTS / "Manrope-Regular.ttf")
 BOLD = fm.FontProperties(fname=FONTS / "Manrope-SemiBold.ttf")
 
-# Light tokens, shared with the diagrams in figures/
-BG, INK, SOFT, MUTED, LINE = "#ffffff", "#1f2328", "#3d444d", "#59636e", "#d1d9e0"
-BRASS, QUIET = "#8a6424", "#9aa3ad"
-
-_BRASS_RAMP = mcolors.LinearSegmentedColormap.from_list("brass", ["#c9ab78", "#a47c3c", "#8a6424"])
-_QUIET_RAMP = mcolors.LinearSegmentedColormap.from_list("quiet", ["#e3e7eb", "#c3c9d0", "#9aa3ad"])
+# Colour tokens, shared with the diagrams. Set CASCADE_THEME=dark before importing for a
+# dark version (it matches the web edition's dark mode); CASCADE_TRANSPARENT=1 drops the
+# white ground so a chart sits on any page colour.
+THEME = os.environ.get("CASCADE_THEME", "light").lower()
+if THEME == "dark":
+    BG, INK, SOFT, MUTED, LINE = "#12100e", "#ece5d8", "#cbc2b2", "#9d9383", "#2e2923"
+    BRASS, QUIET = "#cba86b", "#6b6458"
+    _BRASS_RAMP = mcolors.LinearSegmentedColormap.from_list("brass", ["#8f7040", "#cba86b", "#ead3a0"])
+    _QUIET_RAMP = mcolors.LinearSegmentedColormap.from_list("quiet", ["#3a352e", "#524b41", "#6b6458"])
+else:
+    BG, INK, SOFT, MUTED, LINE = "#ffffff", "#1f2328", "#3d444d", "#59636e", "#d1d9e0"
+    BRASS, QUIET = "#8a6424", "#9aa3ad"
+    _BRASS_RAMP = mcolors.LinearSegmentedColormap.from_list("brass", ["#c9ab78", "#a47c3c", "#8a6424"])
+    _QUIET_RAMP = mcolors.LinearSegmentedColormap.from_list("quiet", ["#e3e7eb", "#c3c9d0", "#9aa3ad"])
+_GROUND = "none" if os.environ.get("CASCADE_TRANSPARENT") == "1" else BG
 
 plt.rcParams.update({
-    "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
+    "figure.facecolor": _GROUND, "axes.facecolor": _GROUND, "savefig.facecolor": _GROUND,
     "text.color": SOFT, "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED,
     "axes.edgecolor": LINE, "figure.dpi": 94,  # 9.2 in wide = one notebook column
 })
