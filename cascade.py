@@ -58,17 +58,15 @@ async def _(
 ):
     # Chart and diagram style. Follows the app's light or dark theme; fonts load from the repo.
     RAW = "https://raw.githubusercontent.com/Kairo-2081/Space-Debris-Removal-System/main"
-    DARK = mo.app_meta().theme == "dark"
-    if DARK:
-        BG, INK, SOFT, MUTED, LINE = "#181512", "#ece5d8", "#cbc2b2", "#9d9383", "#3a332b"
-        BRASS, QUIET = "#cba86b", "#6b6458"
-        _ramps = (["#8f7040", "#cba86b", "#ead3a0"], ["#3a352e", "#524b41", "#6b6458"])
-    else:
-        BG, INK, SOFT, MUTED, LINE = "#ffffff", "#1f2328", "#3d444d", "#59636e", "#d1d9e0"
-        BRASS, QUIET = "#8a6424", "#9aa3ad"
-        _ramps = (["#c9ab78", "#a47c3c", "#8a6424"], ["#e3e7eb", "#c3c9d0", "#9aa3ad"])
-    RAMPS = {BRASS: mcolors.LinearSegmentedColormap.from_list("brass", _ramps[0]),
-             QUIET: mcolors.LinearSegmentedColormap.from_list("quiet", _ramps[1])}
+    # Charts are drawn once in light colours, then recoloured for dark mode; the page shows
+    # whichever matches the reader's system theme (mo.app_meta().theme can't see "system").
+    BG, INK, SOFT, MUTED, LINE = "#ffffff", "#1f2328", "#3d444d", "#59636e", "#d1d9e0"
+    BRASS, QUIET = "#8a6424", "#9aa3ad"
+    DARK_MAP = {BG: "#181c1a", INK: "#ece5d8", SOFT: "#cbc2b2", MUTED: "#a49a8a", LINE: "#3a3f3c",
+                BRASS: "#d2ae6e", QUIET: "#7d776c"}
+    _ramp = mcolors.LinearSegmentedColormap.from_list
+    RAMPS = {BRASS: ("brass", _ramp("brass", ["#c9ab78", "#a47c3c", "#8a6424"]), _ramp("brass_d", ["#8f7040", "#cba86b", "#ead3a0"])),
+             QUIET: ("quiet", _ramp("quiet", ["#e3e7eb", "#c3c9d0", "#9aa3ad"]), _ramp("quiet_d", ["#3a3631", "#555047", "#7d776c"]))}
 
     async def _font_file(name):
         local = Path(__file__).parent / "fonts" / name if "__file__" in globals() else Path("fonts") / name
@@ -115,7 +113,8 @@ async def _(
 
 
     def legend(ax):
-        leg = ax.legend(frameon=False, prop=BODY, fontsize=10, labelcolor=SOFT, loc="best")
+        leg = ax.legend(frameon=True, prop=BODY, fontsize=10, labelcolor=SOFT, loc="best",
+                        facecolor=BG, edgecolor=BG, framealpha=0.94, borderpad=0.7)
         for t in leg.get_texts():
             t.set_fontproperties(BODY)
 
@@ -131,9 +130,10 @@ async def _(
         xlim, ylim = ax.get_xlim(), ax.get_ylim()
         ramp = np.linspace(0, 1, 256).reshape(1, -1)
         for bar in [p for p in ax.patches if isinstance(p, Rectangle)]:
-            cmap = RAMPS.get(mcolors.to_hex(bar.get_facecolor()))
-            if cmap is None:
+            ramp_entry = RAMPS.get(mcolors.to_hex(bar.get_facecolor()))
+            if ramp_entry is None:
                 continue
+            cmap = ramp_entry[1]
             x0, x1 = sorted((bar.get_x(), bar.get_x() + bar.get_width()))
             y0, y1 = sorted((bar.get_y(), bar.get_y() + bar.get_height()))
             x0, x1 = max(x0, min(xlim)), min(x1, max(xlim))
@@ -142,6 +142,7 @@ async def _(
                 continue
             img = ax.imshow(ramp, extent=(x0, x1, y0, y1), aspect="auto", cmap=cmap, interpolation="bicubic", zorder=bar.get_zorder())
             img.set_clip_path(Rectangle((x0, y0), x1 - x0, y1 - y0, transform=ax.transData))
+            img.cascade_dark = ramp_entry[2]
             bar.set_facecolor("none"); bar.set_edgecolor("none")
         ax.set_xlim(xlim); ax.set_ylim(ylim)
 
@@ -160,15 +161,67 @@ async def _(
             label.set_color(SOFT)
         for axis_label in (ax.xaxis.label, ax.yaxis.label):
             axis_label.set_fontproperties(BODY); axis_label.set_fontsize(10.5); axis_label.set_color(MUTED)
-        fig.subplots_adjust(top=0.74, bottom=0.15, left=0.27 if grid == "x" else 0.1, right=0.94)
+        left = 0.1
+        if grid == "x":  # bar charts: make room for the longest category label
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+            widest = max((t.get_window_extent(renderer).width for t in ax.get_yticklabels() if t.get_text()), default=0)
+            left = min(0.5, max(0.2, (widest + 24) / (fig.dpi * fig.get_figwidth()) + 0.03))
+        fig.subplots_adjust(top=0.74, bottom=0.15, left=left, right=0.94)
+        light = chart_png(fig)
+        chart_to_dark(fig)
+        dark = chart_png(fig)
         plt.close(fig)
-        return fig
+        return mo.Html(f'<picture><source media="(prefers-color-scheme: dark)" srcset="data:image/png;base64,{dark}">'
+                       f'<img src="data:image/png;base64,{light}" alt="" style="width:100%;height:auto;display:block"></picture>')
+
+
+    def chart_png(fig):
+        import base64, io
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=200, transparent=True)
+        return base64.b64encode(buf.getvalue()).decode()
+
+
+    def token_to_dark(c):
+        """Map one of the light tokens to its dark twin, keeping alpha."""
+        try:
+            rgba = mcolors.to_rgba(c)
+        except (ValueError, TypeError):
+            return c
+        twin = DARK_MAP.get(mcolors.to_hex(rgba))
+        return mcolors.to_rgba(twin, rgba[3]) if twin else rgba
+
+
+    def chart_to_dark(fig):
+        from matplotlib.collections import Collection
+        from matplotlib.image import AxesImage
+        from matplotlib.lines import Line2D
+        from matplotlib.patches import Patch
+        from matplotlib.text import Text
+        for a in fig.findobj():
+            if isinstance(a, AxesImage) and hasattr(a, "cascade_dark"):
+                a.set_cmap(a.cascade_dark)
+            elif isinstance(a, Text):
+                a.set_color(token_to_dark(a.get_color()))
+            elif isinstance(a, Line2D):
+                a.set_color(token_to_dark(a.get_color()))
+                a.set_markerfacecolor(token_to_dark(a.get_markerfacecolor()))
+                a.set_markeredgecolor(token_to_dark(a.get_markeredgecolor()))
+            elif isinstance(a, Collection):
+                if len(a.get_facecolor()):
+                    a.set_facecolor([token_to_dark(tuple(c)) for c in a.get_facecolor()])
+                if len(a.get_edgecolor()):
+                    a.set_edgecolor([token_to_dark(tuple(c)) for c in a.get_edgecolor()])
+            elif isinstance(a, Patch):
+                a.set_facecolor(token_to_dark(a.get_facecolor()))
+                a.set_edgecolor(token_to_dark(a.get_edgecolor()))
 
 
     def diagram(slug, alt, ext="png"):
-        folder = "figures/dark" if DARK and ext == "png" else "figures"
-        return (f'<img src="{RAW}/{folder}/{slug}.{ext}" alt="{html.escape(alt)}" '
-                f'style="width:100%;height:auto;margin:8px 0" loading="lazy">')
+        dark = f'<source media="(prefers-color-scheme: dark)" srcset="{RAW}/figures/dark/{slug}.png">' if ext == "png" else ""
+        return (f'<picture>{dark}<img src="{RAW}/figures/{slug}.{ext}" alt="{html.escape(alt)}" '
+                f'style="width:100%;height:auto;margin:8px 0" loading="lazy"></picture>')
 
     return (
         BRASS,
@@ -1689,7 +1742,7 @@ def _(
     _ax.plot(_t, _spin(121), color=QUIET, linewidth=1, linestyle=(0, (3, 3)))
     _ax.plot(_t, _spin(238), color=QUIET, linewidth=1, linestyle=(0, (3, 3)))
     _ax.plot(_t, _spin(_days), color=BRASS, linewidth=2.4)
-    note(_ax, min(_days + 1, 200), 0.6, f"{_days} days, {despin_model.value.lower()}")
+    note(_ax, _days + 4, 0.35, f"{_days} days")
     _ax.set_xlabel("Days of irradiation"); _ax.set_ylabel("Spin rate, °/s")
     mo.vstack([
         mo.md(f"Starting angular momentum **{_L0:,.0f} kg·m²/s** (thesis: 4,886). Spreading the default model's laser energy over "
